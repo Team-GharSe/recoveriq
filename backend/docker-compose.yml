@@ -1,0 +1,8 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: recoveriq
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports: ["5432:5432"]

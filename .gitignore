@@ -1,0 +1,61 @@
+HELP.md
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+.env
+.venv
+
+
+### Docs and Personals ###
+STATUS.md
+CHANGELOG.md
+ideation/idea-lock.md
+docs/01-system-design
+docs/09-demo
+docs/ideation
+docs/personal
+docs/architecture
+docs/00-brief.md
+docs/05-plan.md
+docs/06-test-plan.md
+docs/08-risks.md
+docs/07-ai/prompts
+
+### Scripts and Helpers ###
+scripts/make_task_pack.sh
+scripts/pack-context.sh
+tasks
