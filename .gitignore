@@ -48,7 +48,7 @@ docs/01-system-design
 docs/09-demo
 docs/ideation
 docs/personal
-docs/architecture
+docs/architecture/adr
 docs/00-brief.md
 docs/05-plan.md
 docs/06-test-plan.md

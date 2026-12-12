@@ -1,7 +1,7 @@
-# DECISIONS INDEX: RecoverIQ, v2 (10 Dec 2026)
+# DECISIONS INDEX: RecoverIQ, v2.3 (12 Dec 2026)
 
 Team **TheCodeCircuit** · PS01 Fintech · Quasar 5.0 · paste this into every architecture, design and build chat so no decision is silently reversed.
-Full records for D28-D37 are in `docs/architecture/adr-log.md`.
+Full records for D28-D37 and D43 are in `docs/architecture/adr-log.md`.
 
 **Status legend**
 - **FROZEN**: stated in the submitted PPT or pitch video (inputs came from `ppt-handoff.md` v1.2). Do not change, including in the architecture step.
@@ -73,7 +73,7 @@ Full records for D28-D37 are in `docs/architecture/adr-log.md`.
 | D31 (ADR-004) | Gradle (Kotlin DSL), Spring Boot 4.1.x (4.1.1), Java 17, PostgreSQL 18 in Docker, Flyway with timestamp-named migrations, GitHub Actions CI on every PR. `docker-compose.yml` and `.env` live in `backend/`. Deployment automation waits for S5 | LOCKED | 10 Dec |
 | D32 (ADR-005) | One writer per case (row lock), server-side ordering, SHA-256 chain. Tamper-**evident**, never "tamper-proof" | LOCKED | 10 Dec |
 | D33 (ADR-006) | Policy engine with block and record-and-flag modes, versioned config, injectable India-time clock. Frequency-cap value is config labelled "our default, not RBI-mandated" | LOCKED | 10 Dec |
-| D34 (ADR-007) | AI behind a `NoteExtractor` adapter (Gemini, fake/cached, none), runs after sync, schema-validated suggestion events the agent confirms | LOCKED | 10 Dec |
+| D34 (ADR-007) | AI behind a `NoteExtractor` adapter (Gemini, fake/cached, none), runs after sync, schema-validated suggestion events the agent confirms; a redaction step runs inside the adapter before any external call | LOCKED | 10 Dec |
 | D35 (ADR-008) | Demo and chaos endpoints exist only behind a config flag, off by default | LOCKED | 10 Dec |
 | D36 (ADR-009) | Borrower dispute link on the receipt (per-receipt token, small public page, `DISPUTE_RAISED` event). Not in the submitted PPT. Fallback: manager logs the dispute on the borrower's behalf | STRETCH | 10 Dec |
 | D37 (ADR-010) | Money in integer paise everywhere | OPEN (proposed) | 10 Dec |
@@ -81,6 +81,9 @@ Full records for D28-D37 are in `docs/architecture/adr-log.md`.
 | D39 | Scoring is a rule-based points system with reasons in versioned config. No ML. Weights are labelled "illustrative, not RBI". Channel threshold is config | LOCKED | 10 Dec |
 | D40 | Cash trust model: cash never Paid, digital receipt, same-day-credit check flagged to the manager, UPI link or QR first. Residual risk is stated honestly in Q&A | LOCKED | 10 Dec |
 | D41 | The GitHub repo is public. `backend/.env` stays gitignored, CI uses throwaway values only, and everything under `docs/` is publicly readable | LOCKED | 10 Dec |
+| D42 (ADR-007) | Privacy posture for speech and the LLM: synthetic data only while on Gemini's unpaid tier (it may use content to improve Google products, and reviewers may read it); no real names, phone numbers or accounts in any note, test or demo; prefer on-device speech recognition if S1 shows it works for Hindi; production path is a paid or enterprise tier under a data processing agreement, or a local model, plus notice and consent | LOCKED | 10 Dec |
+| D43 (ADR-011) | Staged hosting plan: everything local until M1 (28 Dec); then deploy the frontend only (S5b, about 1 hour); then trial one hosted backend and one hosted database around M2 (S5c, about 2 hours) and adopt the full-cloud setup only if they hold up. The local run and the 90-second recording are always the fallbacks. Avoid Amplify's own backend, database and auth, and anything that needs real money | LOCKED | 12 Dec |
+| D44 | `Deployment_Playbook.md` is the source of truth for deployment: options, limits, sources, checklists and glossary. It is appended after each stage, starting after Stage 2 | LOCKED | 12 Dec |
 
 ## 5. OPEN: remaining items (not frozen)
 
@@ -96,10 +99,10 @@ Full records for D28-D37 are in `docs/architecture/adr-log.md`.
 | O8 | Data model; money as integer paise (proposed) | D17f | OPEN: system design; paise is D37 |
 | O9 | Scheduler for promise-to-pay and escalation jobs | D17e | RESOLVED: Spring `@Scheduled` inside the app, jobs safe to run twice (blueprint AB-5) |
 | O10 | Gateway emulator and chaos page design (replay, tamper buttons) | D17d | PARTLY: design in D35 and blueprint AB-8; spec in system design |
-| O11 | Hosting, CI and deployment (not named on slides) | D17k | PARTLY: CI resolved in D31; hosting open until spike S5 |
-| O12 | LLM provider, speech-to-text approach, structured-output schema, caching and fallback | D17c, D17h, D17i, D6 | PARTLY: Gemini behind an adapter (D34); speech approach and schema pending spike S1 |
+| O11 | Hosting, CI and deployment (not named on slides) | D17k | PARTLY: CI resolved in D31; hosting follows the staged plan in D43 (local until M1, S5b frontend deployment, S5c hosted backend and database trial around M2). The full-cloud setup is decided only after S5c |
+| O12 | LLM provider, speech-to-text approach, structured-output schema, caching and fallback | D17c, D17h, D17i, D6 | PARTLY: Gemini behind an adapter (D34, D42); speech approach (default vs on-device), redaction rules and schema pending spike S1 |
 | O13 | GharSe boilerplate reuse: time-box 2-3 h and read first | D17e | RESOLVED: D30, sprint passed |
 | O14 | Repo layout, test strategy, smoke script | none | RESOLVED: layout in blueprint AB-8, JUnit tests against real Postgres, `scripts/smoke.sh` exists and passes |
 | O15 | Synthetic generator and seed design | D4, D10, D18 | OPEN: system design |
-| O16 | Judging weights [?], exact screening-pitch date [?], full member names [?] | none | OPEN. Team leader: Sanskar |
+| O16 | Judging weights [?], exact screening-pitch date [?], full member names [?], whether the event requires or rewards a public demo URL [?] (ask the PS01 coordinator) | none | OPEN. Team leader: Sanskar |
 | O17 | Module ownership map (blueprint AB-4) | D15 | OPEN: team fills before system design |

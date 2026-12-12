@@ -79,3 +79,11 @@ Last updated: 10 Dec 2026
 | **CI** | GitHub Actions. Builds and tests every pull request on a clean machine | Pipeline (in these docs) |
 | **CORS** | The browser's rule for which website origins may read our API responses. Set in config | Auth |
 | **Module** | One package under `com.recoveriq.backend`, such as `ledger` or `payments` | Service, component |
+| **Redaction** | A step inside the AI adapter that strips names, phone numbers, account numbers and addresses from note text before any external call. Never sends the case ID | Masking (that means hiding fields from a role in the UI) |
+| **On-device recognition** | Speech-to-text that runs on the phone (`processLocally`), so audio and transcript never leave it. Availability for Hindi is unverified | Offline mode (offline means no network, which is a separate issue) |
+| **Unpaid tier** | Gemini's free tier. Google may use content submitted to it to improve products, so synthetic data only | Free plan |
+| **Host / deploy** | Run the program on a computer others can reach / get it built and running there | Publish |
+| **Cold start** | The delay when an idle hosted program must start again | Slow server |
+| **Tunnel** | A public HTTPS URL that forwards to a program on a laptop | Proxy |
+| **Mixed content** | An HTTPS page calling an HTTP address, which browsers block | CORS error |
+| **Staged hosting plan** | Local until M1, then frontend only, then a hosted backend and database trial (D43) | Deployment |
