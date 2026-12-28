@@ -1,4 +1,4 @@
-# SPIKES: RecoverIQ, v1.0 (10 Dec 2026)
+# SPIKES: RecoverIQ, v1.1 (20 Dec 2026)
 
 Team **TheCodeCircuit** · Save as `docs/architecture/spikes.md`. Companion to `blueprint.md` and `adr-log.md`.
 A spike is a short experiment with a pass/fail rule, run *before* we commit to a decision. Each is at most 2 hours. Record the result in the table at the bottom, and if a spike fails, revisit the linked ADR.
@@ -10,7 +10,7 @@ A spike is a short experiment with a pass/fail rule, run *before* we commit to a
 | S1 | Does Hindi and English speech work (offline, on-device or online), and does the LLM extract fields reliably after redaction? | ADR-007, tension C2 | 2 h | (team fills) | Not started |
 | S2 | Does the offline queue replay without duplicates or losses? | AB-5 offline sync, R12 | 2 h | | Not started |
 | S3 | Does the payment state machine hold under duplicate and parallel callbacks? | ADR-003, R9 | 1.5 h | | **Pass** (10 Dec, reported by Meet) |
-| S4 | Does the per-case hash chain survive concurrent writers and tampering? | ADR-005, R14 | 1.5 h | | Not started |
+| S4 | Does the per-case hash chain survive concurrent writers and tampering? | ADR-005, R14 | 1.5 h | Sanskar | **Pass** (20 Dec, prototype) |
 | S5 | Can we host it, and does the phone reach it over a usable URL? Includes S5b (frontend-only deployment, after M1) and S5c (hosted backend and database trial, around M2) | tension C5, ADR-004, D43, ADR-011 | 2 h + 1 h (S5b) + 2 h (S5c) | | Not started |
 
 ---
@@ -75,6 +75,22 @@ A spike is a short experiment with a pass/fail rule, run *before* we commit to a
 **Pass:** the chain is valid after concurrent appends, and the tamper is detected at the exact event.
 **If it fails:** use `pg_advisory_xact_lock` for a strict one-writer-per-case guarantee.
 **Remember:** this is tamper-**evident**, not tamper-proof (ADR-005).
+
+**Result (20 Dec 2026, run by Sanskar): pass.** Standalone prototype (`S4HashChain.java`), not the real ledger. PostgreSQL 18.7 in Docker, Java 21, Xubuntu VM.
+- 10 concurrent writers x 5 appends gave 0 failed appends and `VALID: 50 events` in 6 of 6 runs.
+- Tamper test: a direct `UPDATE` of event 27 gave `INVALID at event 27: content does not match its hash`.
+- Attack set (each rolled back afterwards): payload edit of event 27, actor edit of event 10, delete of event 20 and delete of the latest event were all detected.
+- **Known limit, confirmed:** deleting the latest event **and** rewriting the stored head is not detected (`VALID: 49 events`). The chain is tamper-evident, not tamper-proof. Fix path: anchor the head hash outside the table (head-hash anchoring, AB-10).
+- Without the row lock, 45 of 50 appends failed (sequence collisions on the primary key). The chain stayed valid, so the lock keeps writers in order and prevents lost appends. It does not rescue a corrupted chain.
+- `pg_advisory_xact_lock` was not needed.
+- **Not tested:** the real `case_event` table, Flyway migrations, the app's own transactions, a replay of the full chain after a summary rebuild.
+
+**Carry into system design (O2):**
+- Include the case ID in the hash. The blueprint's list (previous hash, sequence, type, version, payload, server time, actor) leaves it out, and the prototype showed it is cheap to add. It stops an event being moved to another case.
+- Store the payload as `text`, not `jsonb`, or hash a separately stored canonical string. `jsonb` reorders keys and would break the hash.
+- Cut timestamps to microseconds before hashing, because Postgres stores microseconds.
+- Write each hashed field as `length:value` so two different events cannot give the same hash input.
+- Keep one row per case to lock (the prototype used a small per-case head row that also stores the latest sequence and hash).
 
 ## S5: Hosting, cold start and phone access
 
@@ -155,7 +171,7 @@ A spike is a short experiment with a pass/fail rule, run *before* we commit to a
 | S1 | | | | | |
 | S2 | | | | | |
 | S3 | 10 Dec 2026 | pass (reported) | All S3 tests green, `smoke.sh` replay gave 1 posting, bad signature rejected | No | ADR-003 |
-| S4 | | | | | |
+| S4 | 20 Dec 2026 | pass | 10 concurrent writers x 5 appends gave `VALID: 50 events` in 6 of 6 runs. Edit of event 27 detected at event 27. Edits (10, 27), mid-chain delete and latest-event delete all detected. Known limit: delete latest event plus rewrite head is not detected. Without the lock, 45 of 50 appends failed. Postgres 18.7, Java 21, prototype only | No | ADR-005 (add case ID to the hash, text payload, anchoring note) |
 | S5 | | | | | |
 | S5b (Amplify) | | | | | |
 | S5c (hosted backend + DB) | | | | | |
